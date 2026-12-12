@@ -2,3 +2,14 @@ target/
 host/target/
 *.exe
 .DS_Store
+
+# Python browser server and test caches
+__pycache__/
+*.pyc
+
+# Local sprite packages, extracted metadata and backup sheets
+/stelle_normalized_assets.zip
+/browser/assets/stelle_normalized_assets.zip
+/browser/assets/lyuna_for_stelle.zip
+/browser/assets/sprite_spec.json
+/browser/assets/*-backup.png
