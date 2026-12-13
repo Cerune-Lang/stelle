@@ -2,7 +2,19 @@
 
 [日本語](README.md)
 
-A small **interactive CLI RPG** written in Cerune. The game's rules live in Cerune, without a duplicate Rust implementation.
+**Stelle** is a small RPG written in Cerune. Play Chapter 1 in the terminal, on a Cerune map or in the browser preview. All three use [world.ceru](src/world.ceru) for movement and exploration. A battle demo is also available.
+
+## Play Chapter 1 on the map
+
+[![The player beside Lyuna in a forest village](docs/images/chapter1.png)](src/chapter1_map.ceru)
+
+On Windows x64, extract the compiler and GUI from [Cerune v0.9.0](https://github.com/Cerune-Lang/Cerune/releases/tag/v0.9.0) and put both on PATH. From the Stelle root run
+
+```powershell
+cerune-gui --size 432x548 -- run src/chapter1_map.ceru
+```
+
+Tab to the map, then use the arrow keys to walk one tile at a time. Enter or Investigate searches your current tile. Start by speaking to Lyuna where you stand. After using a button, Tab back to the map. The [replay](scripts/chapter1_map.txt) follows the path across the bridge to the diary.
 
 ## Play in the browser (2D preview)
 

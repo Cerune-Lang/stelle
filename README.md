@@ -2,9 +2,19 @@
 
 [English](README.en.md)
 
-**Stelle（ステラ）** は、[Cerune](https://github.com/Cerune-Lang/Cerune) で書かれた小さな**対話式 CLI RPG** です。ゲームのルールは Cerune 側に実装しており、同じ処理を Rust で重複実装していません。
+**Stelle（ステラ）** は Cerune で書いた小さな RPG です。第1章は CLI、Cerune の地図、ブラウザの2Dプレビューで遊べます。移動と探索のルールは [world.ceru](src/world.ceru) にあります。戦闘デモも収録しています。
 
-現在は、戦闘デモと第1章のストーリープレビューをそれぞれ実行できます。
+## 第1章を地図で遊ぶ
+
+[![森に囲まれた村でリュナの隣に立つ主人公](docs/images/chapter1.png)](src/chapter1_map.ceru)
+
+Windows x64 では [Cerune v0.9.0](https://github.com/Cerune-Lang/Cerune/releases/tag/v0.9.0) のコンパイラと GUI を展開し、両方を PATH に加えます。Stelle のルートで起動してください。
+
+```powershell
+cerune-gui --size 432x548 -- run src/chapter1_map.ceru
+```
+
+Tab で地図に移り、矢印キーで1マスずつ歩きます。Enter か「Investigate」で足元を調べます。最初はその場でリュナに話しかけてみましょう。ボタンから地図に戻るときは Tab で枠を移します。[操作記録](scripts/chapter1_map.txt)を再生すると、橋を渡って日記を見つけるまでを確認できます。
 
 ## ブラウザで遊ぶ（2D プレビュー）
 

@@ -1,0 +1,28 @@
+save start
+tab
+key right
+expect The path is blocked.
+key down
+key down
+enter
+expect Speak to Lyuna first.
+key up
+key up
+enter
+expect Lyuna hands you a star lantern.
+key down
+key down
+enter
+expect You found a star shard.
+key right
+key right
+key right
+key right
+expect The path is blocked.
+enter
+expect The forgotten bridge returns.
+key right
+key down
+click 2
+expect Chapter 1 complete
+save end

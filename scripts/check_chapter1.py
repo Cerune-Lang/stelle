@@ -24,6 +24,40 @@ def run(binary, route, source, input_bytes):
     return subprocess.run([binary, route[0], str(source), *route[1:]],
                           input=input_bytes, capture_output=True, timeout=15, check=False)
 
+def check_map(binary):
+    """Replay the same path as the native host and compare complete gui-v1 streams."""
+    directions = {"left": 1, "up": 2, "right": 3, "down": 4}
+    inputs = []
+    expected = []
+    for line in (ROOT / "scripts/chapter1_map.txt").read_text(encoding="utf-8").splitlines():
+        op, _, arg = line.partition(" ")
+        if op == "key":
+            inputs.append(f"K\n1\n{directions[arg]}\n")
+        elif op == "enter":
+            inputs.append("P\n1\n196\n168\n")
+        elif op == "click":
+            inputs.append(f"A\n{int(arg)}\n")
+        elif op == "expect":
+            expected.append((len(inputs), arg.encode()))
+        elif op not in ("save", "tab"):
+            raise ValueError(line)
+    data = ("".join(inputs) + "A\n3\n").encode()
+    reference = None
+    for label, route in ROUTES:
+        result = subprocess.run([binary, route[0], str(ROOT / "src/chapter1_map.ceru"), *route[1:]],
+                                input=data, capture_output=True, timeout=90, check=True)
+        frames = result.stdout.split(b"[100, ")[1:]
+        if result.stderr or len(frames) != 1 + len(inputs):
+            raise ValueError(f"Unexpected map output on {label}: {len(frames)} frames")
+        for index, caption in expected:
+            if b"\n" + caption + b"\n" not in frames[index]:
+                raise ValueError(f"Missing {caption!r} on {label} at frame {index+1}")
+        if reference is not None and reference != result.stdout:
+            raise ValueError(f"Drawing commands differ on {label}")
+        reference = result.stdout
+        print(f"PASS map [{label}] {len(frames)} frames")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", default="cerune")
@@ -65,6 +99,7 @@ def main(argv=None):
             except (OSError, subprocess.TimeoutExpired, UnicodeError, ValueError) as error:
                 print(f"FAIL {name} [{label}]: {error}", file=sys.stderr)
                 failed += 1
+    check_map(binary)
     print(f"Chapter 1 regression: {len(ROUTES)} routes, failures: {failed}")
     return int(failed != 0)
 
