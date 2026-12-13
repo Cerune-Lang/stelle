@@ -1,0 +1,127 @@
+import "world.ceru" as world;
+import "std:gui" as ui;
+
+fn star(x: i64, y: i64, size: i64, ink: i64) -> void {
+    ui::triangle(x-size,y,x,y-size*2,x+size,y,ink);
+    ui::triangle(x-size,y,x,y+size*2,x+size,y,ink);
+}
+
+fn tile(x: i64, y: i64, mark: string, lit: bool) -> void {
+    gold: i64 = ui::rgb(255,210,112);
+    moon: i64 = ui::rgb(197,248,251);
+    if mark == "#" {
+        // Each tree grows from the same point in every frame.
+        h: i64 = (x*17+y*31)%9;
+        ui::triangle(x-20,y+17,x,y-17-h,x+20,y+17,ui::rgb(17,55,78));
+        ui::triangle(x-15,y+5,x,y-17-h,x+15,y+5,ui::rgb(24,77,95));
+        ui::triangle(x-10,y-5,x,y-17-h,x+10,y-5,ui::rgb(44,112,125));
+        if h < 3 { star(x-17,y-12,2,moon); }
+        return;
+    }
+    if mark == "~" || mark == "=" {
+        for (mut i: i64 = 0; i < 5; i = i+1) {
+            ui::rounded(x-24+i%2*8,y-22+i*10,39,4,2,ui::rgb(66,161,196));
+        }
+        if mark == "=" {
+            for (mut i: i64 = 0; i < 5; i = i+1) {
+                ui::rect(x-24+i*10,y-15,8,30,gold);
+            }
+        }
+        return;
+    }
+    ui::rounded(x-25,y-23,50,50,13,ui::rgb(15,43,68));
+    ui::rounded(x-25,y-26,50,50,13,ui::rgb(39,93,119));
+    if mark == "." { ui::circle(x,y,3,ui::rgb(91,156,171)); }
+    if mark == "@" || mark == "L" {
+        mut cloak: i64 = ui::rgb(90,227,220);
+        if mark == "L" { cloak = ui::rgb(199,164,255); }
+        ui::triangle(x-14,y+14,x,y-12,x+14,y+14,cloak);
+        ui::circle(x,y-6,13,cloak);
+        ui::rounded(x-10,y-10,20,11,5,ui::rgb(22,41,78));
+        ui::circle(x-4,y-5,2,moon);
+        ui::circle(x+4,y-5,2,moon);
+        if mark == "@" {
+            ui::triangle(x-5,y-32,x+5,y-32,x,y-24,moon);
+            if lit {
+                ui::opacity(22);
+                ui::circle(x+16,y+6,15,gold);
+                ui::opacity(100);
+                ui::rounded(x+12,y,9,12,3,gold);
+            }
+        }
+    }
+    if mark == "*" { star(x,y,10,gold); }
+    if mark == "B" || mark == "+" {
+        ui::rounded(x-10,y,20,14,3,moon);
+        if mark == "+" { star(x,y-7,6,gold); }
+        else { star(x,y-7,6,ui::rgb(148,181,191)); }
+    }
+    if mark == "H" {
+        ui::rect(x-13,y-4,26,20,moon);
+        ui::triangle(x-20,y-4,x,y-20,x+20,y-4,gold);
+        ui::rect(x-4,y+4,8,12,ui::rgb(17,55,78));
+    }
+}
+
+fn caption(event: world::Event) -> string {
+    match event {
+        world::Event::Moved {} => { return "Investigate the tile under your feet."; },
+        world::Event::Blocked {} => { return "The path is blocked."; },
+        world::Event::Nothing {} => { return "Nothing here."; },
+        world::Event::MetLyuna {} => { return "Lyuna hands you a star lantern."; },
+        world::Event::AlreadyMet {} => { return "Lyuna: Follow the light."; },
+        world::Event::NeedLantern {} => { return "Speak to Lyuna first."; },
+        world::Event::FoundShard {} => { return "You found a star shard."; },
+        world::Event::AlreadyFound {} => { return "The shard is safe in your hands."; },
+        world::Event::NeedShard {} => { return "The beacon needs a fallen star."; },
+        world::Event::BridgeRestored {} => { return "The forgotten bridge returns."; },
+        world::Event::AlreadyRestored {} => { return "The beacon shines."; },
+        world::Event::FoundDiary {} => { return "Your name is on the first page."; },
+        world::Event::AlreadyFinished {} => { return "Your name is on the first page."; },
+    }
+}
+
+fn goal(s: world::World) -> string {
+    if s.finished { return "Chapter 1 complete"; }
+    if s.bridge_restored { return "Cross the bridge and search the house."; }
+    if s.shard { return "Bring the star to the beacon."; }
+    if s.lantern { return "Look for a star south of Lyuna."; }
+    return "Talk to Lyuna at the starting point.";
+}
+
+fn main() -> void {
+    mut s: world::World = world::start();
+    mut note: string = "Tab to the map. Use arrows and Enter.";
+    while true {
+        ui::begin("Stelle",ui::rgb(12,31,55),ui::rgb(211,245,251),ui::rgb(92,218,210));
+        ui::label("I    /    The Village Without a Bridge");
+        ui::key_canvas(1,392,336,"Village. Arrow keys move. Enter investigates.");
+        for (mut y: i64 = 0; y < 6; y = y+1) {
+            for (mut x: i64 = 0; x < 7; x = x+1) {
+                tile(x*56+28,y*56+28,world::tile(s,x,y),s.lantern);
+            }
+        }
+        ui::end();
+        ui::label(goal(s));
+        ui::label(note);
+        ui::row("actions");
+        ui::button(2,"Investigate");
+        ui::button(3,"Close");
+        ui::end();
+        ui::present();
+        e: ui::Event = ui::next_event();
+        if e.kind == ui::CLOSE || e.kind == ui::INVALID || e.id == 3 { return; }
+        if e.kind == ui::KEY || e.kind == ui::POINTER || e.id == 2 {
+            mut action: world::Action = world::Action::Interact {};
+            if e.kind == ui::KEY {
+                if e.x == ui::LEFT { action = world::Action::West {}; }
+                if e.x == ui::RIGHT { action = world::Action::East {}; }
+                if e.x == ui::UP { action = world::Action::North {}; }
+                if e.x == ui::DOWN { action = world::Action::South {}; }
+            }
+            turn: world::Turn = world::advance(s,action);
+            s = turn.state;
+            note = caption(turn.event);
+        }
+    }
+}
