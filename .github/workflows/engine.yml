@@ -17,35 +17,29 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: stelle
-      - uses: actions/checkout@v4
+      - name: Install Cerune v0.12.0
+        uses: Cerune-Lang/setup-cerune@24c96657c764d3f2a61749d9f3815464ad10cae2
         with:
-          repository: Cerune-Lang/Cerune
-          ref: master
-          path: cerune
-          persist-credentials: false
-      - uses: dtolnay/rust-toolchain@1.98.0
-      - name: Build Cerune
-        working-directory: cerune
-        run: cargo build --locked --bin cerune
+          version: '0.12.0'
       - name: Test pure battle engine
-        run: python3 stelle/scripts/check_engine.py --binary cerune/target/debug/cerune
+        run: python3 stelle/scripts/check_engine.py --binary cerune
       - name: Check CLI demo
-        run: cerune/target/debug/cerune check stelle/src/main.ceru
+        run: cerune check stelle/src/main.ceru
       - name: Test interactive Stelle through piped stdin
-        run: python3 stelle/scripts/check_interactive.py --binary cerune/target/debug/cerune
+        run: python3 stelle/scripts/check_interactive.py --binary cerune
       - name: Check scripted demo
-        run: cerune/target/debug/cerune check stelle/src/demo.ceru
+        run: cerune check stelle/src/demo.ceru
       - name: Test chapter one story and world state
-        run: python3 stelle/scripts/check_chapter1.py --binary cerune/target/debug/cerune
+        run: python3 stelle/scripts/check_chapter1.py --binary cerune
       - name: Test relationship graph
-        run: python3 stelle/scripts/check_relationship.py --binary cerune/target/debug/cerune
+        run: python3 stelle/scripts/check_relationship.py --binary cerune
       - name: Test player profile
-        run: python3 stelle/scripts/check_profile.py --binary cerune/target/debug/cerune
+        run: python3 stelle/scripts/check_profile.py --binary cerune
       - name: Check browser JavaScript syntax
         run: node --check stelle/browser/game.js
       - name: Check browser Python syntax
         run: python3 -c "import ast, pathlib; [ast.parse(p.read_text(encoding='utf-8'), filename=str(p)) for p in pathlib.Path('stelle/browser').glob('*.py')]"
       - name: Test browser bridge protocol
-        run: python3 stelle/scripts/check_browser.py --binary cerune/target/debug/cerune
+        run: python3 stelle/scripts/check_browser.py --binary cerune
       - name: Smoke-test browser HTTP server
-        run: python3 stelle/scripts/check_browser_http.py --binary cerune/target/debug/cerune
+        run: python3 stelle/scripts/check_browser_http.py --binary cerune
