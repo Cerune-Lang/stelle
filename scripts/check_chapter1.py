@@ -52,6 +52,16 @@ def check_map(binary):
         for index, caption in expected:
             if b"\n" + caption + b"\n" not in frames[index]:
                 raise ValueError(f"Missing {caption!r} on {label} at frame {index+1}")
+        # In gui-v1 the five bridge planks must precede the player's pointer on (5, 3).
+        x, y = 5 * 56 + 28, 3 * 56 + 28
+        pointer = f"[24, {x-5}, {y-32}, {x+5}, {y-32}, {x}, {y-24},".encode()
+        crossing = next((frame for frame in frames if pointer in frame), None)
+        if crossing is None:
+            raise ValueError(f"Player never crossed the bridge on {label}")
+        terrain = crossing.split(pointer)[0]
+        for plank in range(5):
+            if f"[21, {x-24+10*plank}, {y-15}, 8, 30,".encode() not in terrain:
+                raise ValueError(f"Missing bridge plank {plank} under the player on {label}")
         if reference is not None and reference != result.stdout:
             raise ValueError(f"Drawing commands differ on {label}")
         reference = result.stdout

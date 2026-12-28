@@ -8,7 +8,7 @@
 
 [![The player beside Lyuna in a forest village](docs/images/chapter1.png)](src/chapter1_map.ceru)
 
-On Windows x64, extract the compiler and GUI from [Cerune v0.9.0](https://github.com/Cerune-Lang/Cerune/releases/tag/v0.9.0) and put both on PATH. From the Stelle root run
+On Windows x64, extract the compiler and GUI from [Cerune v0.12.0](https://github.com/Cerune-Lang/Cerune/releases/tag/v0.12.0) and put both on PATH. From the Stelle root run
 
 ```powershell
 cerune-gui --size 432x548 -- run src/chapter1_map.ceru
@@ -32,9 +32,14 @@ To talk to Lyuna, face her from the adjacent tile and interact. The hero starts 
 
 ```sh
 python3 scripts/check_browser.py --binary cerune
+python3 scripts/check_browser_http.py --binary cerune
 ```
 
-The regression test uses the real Cerune binary and covers initial state, movement, completing the puzzle, restart and invalid input. Check browser rendering manually.
+Both maps draw the village before the hero. The bridge stays underfoot as you cross it, and the star shard disappears when you pick it up.
+
+The [browser bridge](src/browser_bridge.ceru) normally emits `STELLE/3` with `@` marking the hero. The server requests `--terrain` for `STELLE/4`, which adds the symbol under the hero just before `END`. HTTP clients can read this symbol in `underfoot` alongside the existing `tiles`.
+
+The first check covers the initial state, movement, restart and invalid input. It compares all 75 frames of the walk to the diary on IR, MIR, SSA and VM. The second check starts a temporary local server and verifies the responses before and after picking up the shard.
 
 ## Run
 
@@ -80,7 +85,7 @@ python3 scripts/check_engine.py --binary cerune
 python3 scripts/check_interactive.py --binary cerune
 ```
 
-The interactive checks feed exact bytes through pipes (not Windows console input), covering victory, escape, invalid actions, healing, potion depletion, defeat, CRLF, final lines without newline and EOF. CI builds Cerune before running the checks.
+The interactive checks feed exact bytes through pipes (not Windows console input), covering victory, escape, invalid actions, healing, potion depletion, defeat, CRLF, final lines without newline and EOF. CI installs Cerune v0.12.0 with [setup-cerune](https://github.com/Cerune-Lang/setup-cerune).
 
 ## Chapter 1: The Village Without a Bridge (preview)
 

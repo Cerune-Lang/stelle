@@ -8,7 +8,7 @@
 
 [![森に囲まれた村でリュナの隣に立つ主人公](docs/images/chapter1.png)](src/chapter1_map.ceru)
 
-Windows x64 では [Cerune v0.9.0](https://github.com/Cerune-Lang/Cerune/releases/tag/v0.9.0) のコンパイラと GUI を展開し、両方を PATH に加えます。Stelle のルートで起動してください。
+Windows x64 では [Cerune v0.12.0](https://github.com/Cerune-Lang/Cerune/releases/tag/v0.12.0) のコンパイラと GUI を展開し、両方を PATH に加えます。Stelle のルートで起動してください。
 
 ```powershell
 cerune-gui --size 432x548 -- run src/chapter1_map.ceru
@@ -32,9 +32,14 @@ python browser/server.py --binary cerune --port 8765
 
 ```sh
 python3 scripts/check_browser.py --binary cerune
+python3 scripts/check_browser_http.py --binary cerune
 ```
 
-このテストは Cerune の実体を使い、ブリッジの初期フレーム、移動、謎解き完了、リセット、不正入力を確認します。ブラウザ表示の見た目そのものは手動で確認してください。
+地図とブラウザは、橋や家を描いてから主人公を重ねます。橋を渡る間も足元に橋板が残り、星の欠片は拾ったときに消えます。
+
+[ブラウザ用のプログラム](src/browser_bridge.ceru)は通常、主人公を `@` で示す `STELLE/3` を出力します。サーバーは `--terrain` を指定し、`END` の直前に足元の1文字を加えた `STELLE/4` を受け取ります。HTTP では従来の `tiles` に加え、`underfoot` からその文字を読めます。
+
+最初のテストでは初期表示、移動、リセット、不正な入力を確認し、日記を見つけるまでの75画面を IR・MIR・SSA・VM で比較します。次のテストでは一時的なローカルサーバーで星を拾う前後の応答を確認します。
 
 ## 実行方法
 
@@ -86,7 +91,7 @@ python3 scripts/check_engine.py --binary cerune
 python3 scripts/check_interactive.py --binary cerune
 ```
 
-対話式戦闘のテストは、Windows のコンソール入力ではなく、パイプ経由で入力バイト列を送ります。勝利・逃走・不正な操作・回復・回復アイテムの枯渇・敗北・CRLF・改行のない最終行・EOF を検証します。CI ではテストに先立って Cerune をビルドします。
+対話式戦闘のテストは、Windows のコンソール入力ではなく、パイプ経由で入力バイト列を送ります。勝利・逃走・不正な操作・回復・回復アイテムの枯渇・敗北・CRLF・改行のない最終行・EOF を検証します。CI は [setup-cerune](https://github.com/Cerune-Lang/setup-cerune) で Cerune v0.12.0 を用意します。
 
 ## 第1章：橋のない村（プレビュー）
 

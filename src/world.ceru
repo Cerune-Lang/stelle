@@ -82,6 +82,11 @@ pub fn tile(state: World, x: i64, y: i64) -> string {
     if x == state.x && y == state.y {
         return "@";
     }
+    return terrain(state, x, y);
+}
+
+// The graphical views draw this layer before the player, including the tile underfoot.
+pub fn terrain(state: World, x: i64, y: i64) -> string {
     if x == 2 && y == 1 {
         return "L";
     }

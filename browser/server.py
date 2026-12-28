@@ -25,7 +25,7 @@ class WorldProcess:
     def __init__(self, binary):
         self.lock = threading.Lock()
         self.process = subprocess.Popen(
-            [binary, "run", str(SOURCE)],
+            [binary, "run", str(SOURCE), "--", "--terrain"],
             cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=subprocess.PIPE, bufsize=0,
         )
@@ -37,7 +37,7 @@ class WorldProcess:
             if not raw:
                 raise RuntimeError("Cerune exited before completing its state frame")
             return raw.decode("utf-8").rstrip("\r\n")
-        if line() != "STELLE/3":
+        if line() != "STELLE/4":
             raise RuntimeError("Unsupported Cerune state protocol")
         event = line()
         finished = line()
@@ -45,15 +45,20 @@ class WorldProcess:
         py = line()
         facing = line()
         tiles = [line() for _ in range(HEIGHT)]
+        underfoot = line()
         if (event not in EVENTS or finished not in ("true", "false")
                 or not px.isdecimal() or not py.isdecimal()
                 or facing not in ("0", "1", "2", "3")
-                or not (0 <= int(px) <= 7000 and 0 <= int(py) <= 6000)
+                or not (0 <= int(px) < WIDTH * 1000 and 0 <= int(py) < HEIGHT * 1000)
+                or len(underfoot) != 1 or underfoot not in ".*B+=H"
                 or any(len(row) != WIDTH or any(c not in "#.@L*B~+=H" for c in row)
                        for row in tiles)
+                or sum(row.count("@") for row in tiles) != 1
+                or tiles[int(py) // 1000][int(px) // 1000] != "@"
                 or line() != "END"):
             raise RuntimeError("Invalid Cerune state frame")
-        return {"event": event, "finished": finished == "true", "tiles": tiles, "px": int(px), "py": int(py), "facing": int(facing)}
+        return {"event": event, "finished": finished == "true", "tiles": tiles,
+                "underfoot": underfoot, "px": int(px), "py": int(py), "facing": int(facing)}
 
     def action(self, key):
         with self.lock:
