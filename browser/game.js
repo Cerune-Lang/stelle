@@ -329,7 +329,7 @@ function draw() {
   const offsetY = (bounds.height - MAP_HEIGHT * factor) / 2;
   ctx.translate(offsetX, offsetY);
   ctx.scale(factor, factor);
-  const rows = current.tiles.map(row => row.replace("@", "."));
+  const rows = current.tiles.map(row => row.replace("@", current.underfoot));
   forestFloor();
   paths(rows);
   props(rows);

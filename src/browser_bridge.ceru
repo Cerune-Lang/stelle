@@ -1,5 +1,6 @@
 import "world.ceru" as world;
 import "std:io" as io;
+import "std:env" as env;
 
 // Stable line protocol for the local 2D browser UI.
 // This adapter never calculates movement, collisions, items or progression.
@@ -23,8 +24,17 @@ fn event_name(event: world::Event) -> string {
     return name;
 }
 
-fn show(state: world::FreeWorld, event: string) -> void {
-    print("STELLE/3");
+// Keep the original frame by default. The browser asks for the terrain under '@'.
+fn wants_terrain() -> bool {
+    match env::arg(0) {
+        env::Argument::Value { text: text } => { return text == "--terrain"; },
+        env::Argument::Missing {} => { return false; },
+    }
+}
+
+fn show(state: world::FreeWorld, event: string, terrain: bool) -> void {
+    if terrain { print("STELLE/4"); }
+    else { print("STELLE/3"); }
     print(event);
     print(state.grid.finished);
     print(state.px);
@@ -41,13 +51,17 @@ fn show(state: world::FreeWorld, event: string) -> void {
         print(row);
         y = y + 1;
     }
+    if terrain {
+        print(world::terrain(state.grid, state.grid.x, state.grid.y));
+    }
     print("END");
     flush();
 }
 
 fn main() -> void {
+    terrain: bool = wants_terrain();
     mut state: world::FreeWorld = world::start_free();
-    show(state, "start");
+    show(state, "start", terrain);
     while true {
         input: io::ReadLine = io::read_line(16);
         match input {
@@ -82,16 +96,16 @@ fn main() -> void {
                 }
                 if reset {
                     state = world::start_free();
-                    show(state, "start");
+                    show(state, "start", terrain);
                 }
                 if valid && !reset {
                     mut turn: world::FreeTurn = world::move_free(state, dx, dy);
                     if interact { turn = world::interact_free(state); }
                     state = turn.state;
-                    show(state, event_name(turn.event));
+                    show(state, event_name(turn.event), terrain);
                 }
                 if !valid {
-                    show(state, "invalid");
+                    show(state, "invalid", terrain);
                 }
             },
         }
